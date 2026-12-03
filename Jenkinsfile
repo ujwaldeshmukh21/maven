@@ -1,43 +1,120 @@
 
-@Library('my-shared-library') _
-
 pipeline {
     agent any
 
+    options {
+        timestamps()
+        skipDefaultCheckout(true)
+    }
+
     stages {
-        stage('Build') {
+
+        stage('Checkout') {
             steps {
-                buildApp()
+                checkout scm
             }
         }
 
-        stage('Test') {
+        stage('Compile') {
             steps {
-                testApp()
+                echo 'Starting compilation...'
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Parallel Tests') {
+            parallel {
+
+                stage('Unit Tests') {
+                    steps {
+                        echo 'Running Unit Tests...'
+                        sh 'mvn test'
+                    }
+                }
+
+                stage('Integration Tests') {
+                    steps {
+                        echo 'Running Integration Tests...'
+                        sh 'mvn verify -DskipUnitTests'
+                    }
+                }
+
+                stage('Code Quality') {
+                    steps {
+                        echo 'Running code quality check...'
+                        sh 'mvn checkstyle:check'
+                    }
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                echo 'Packaging application...'
+                sh 'mvn package -DskipTests'
             }
         }
 
         stage('Deploy') {
             steps {
-                deployApp()
+                echo 'Deploying application...'
+                sh 'echo "Application deployment simulated successfully"'
             }
         }
     }
 
     post {
         success {
-            notify('SUCCESS')
+            echo 'Parallel Pipeline completed successfully!'
         }
-
         failure {
-            notify('FAILURE')
+            echo 'Parallel Pipeline failed. Check console output.'
         }
-
         always {
-            echo 'Pipeline execution completed.'
+            echo 'Pipeline execution finished.'
         }
     }
 }
+
+// @Library('my-shared-library') _
+
+// pipeline {
+//     agent any
+
+//     stages {
+//         stage('Build') {
+//             steps {
+//                 buildApp()
+//             }
+//         }
+
+//         stage('Test') {
+//             steps {
+//                 testApp()
+//             }
+//         }
+
+//         stage('Deploy') {
+//             steps {
+//                 deployApp()
+//             }
+//         }
+//     }
+
+//     post {
+//         success {
+//             notify('SUCCESS')
+//         }
+
+//         failure {
+//             notify('FAILURE')
+//         }
+
+//         always {
+//             echo 'Pipeline execution completed.'
+//         }
+//     }
+// }
 
 
 // pipeline {
