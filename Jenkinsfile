@@ -1,56 +1,97 @@
 
+@Library('my-shared-library') _
+
 pipeline {
     agent any
 
-    environment {
-        APP_NAME = 'maven-app'
-        APP_VERSION = '1.0'
-    }
-
-    options {
-        timestamps()
-        skipDefaultCheckout(true)
-    }
-
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-                echo 'Source code checked out successfully'
-            }
-        }
-
         stage('Build') {
             steps {
-                sh 'mvn clean compile'
+                buildApp()
             }
         }
 
         stage('Test') {
             steps {
-                sh 'mvn test'
+                testApp()
             }
         }
 
-        stage('Package') {
+        stage('Deploy') {
             steps {
-                sh 'mvn package'
+                deployApp()
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            notify('SUCCESS')
         }
+
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            notify('FAILURE')
         }
+
         always {
-            echo 'Pipeline execution finished.'
+            echo 'Pipeline execution completed.'
         }
     }
 }
+
+
+// pipeline {
+//     agent any
+
+//     environment {
+//         APP_NAME = 'maven-app'
+//         APP_VERSION = '1.0'
+//     }
+
+//     options {
+//         timestamps()
+//         skipDefaultCheckout(true)
+//     }
+
+//     stages {
+//         stage('Checkout') {
+//             steps {
+//                 checkout scm
+//                 echo 'Source code checked out successfully'
+//             }
+//         }
+
+//         stage('Build') {
+//             steps {
+//                 sh 'mvn clean compile'
+//             }
+//         }
+
+//         stage('Test') {
+//             steps {
+//                 sh 'mvn test'
+//             }
+//         }
+
+//         stage('Package') {
+//             steps {
+//                 sh 'mvn package'
+//             }
+//         }
+//     }
+
+//     post {
+//         success {
+//             echo 'Pipeline completed successfully!'
+//         }
+//         failure {
+//             echo 'Pipeline failed. Check the console output.'
+//         }
+//         always {
+//             echo 'Pipeline execution finished.'
+//         }
+//     }
+// }
 
 
 
